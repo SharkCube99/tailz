@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run"
   },
   "dependencies": {
     "@solana/wallet-adapter-base": "^0.9.28",
@@ -14,6 +15,8 @@
     "@solana/wallet-adapter-react-ui": "^0.9.40",
     "@solana/web3.js": "^1.99.0",
     "@supabase/supabase-js": "^2.120.0",
+    "bs58": "^6.0.0",
+    "buffer": "^6.0.3",
     "motion": "^15.0.2",
     "next": "16.5.1",
     "react": "19.3.1",
@@ -28,7 +31,8 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.9.1"
 }
