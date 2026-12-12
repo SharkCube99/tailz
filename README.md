@@ -93,7 +93,7 @@ pnpm test                    # unit tests
 | Variable | Notes |
 | --- | --- |
 | `COINGECKO_API_KEY` | CoinGecko Pro / Analyst key (server only) |
-| `NEXT_PUBLIC_RPC_URL`, `RPC_URL` | Solana mainnet RPC (e.g. Helius). The public one is sent to browsers, so restrict it by domain |
+| `RPC_URL` | Solana mainnet RPC (e.g. Helius). Server only: the browser goes through the `/api/rpc` proxy (method allowlist, rate limit), so the key is never shipped to clients |
 | `RPC_ORIGIN` | Origin header the server sends to a domain-restricted RPC key (defaults to the production URL) |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Apply `supabase/migrations/*.sql` in order |
 | `CRON_SECRET` | Bearer token for `/api/cron/*` |

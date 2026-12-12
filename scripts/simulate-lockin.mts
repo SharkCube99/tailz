@@ -9,7 +9,11 @@ for (const l of readFileSync(".env.local", "utf8").split(/\r?\n/)) {
   if (/^[A-Z_]+=/.test(l)) process.env[l.slice(0, i)] = l.slice(i + 1).trim();
 }
 const wallet = new PublicKey(process.argv[2]);
-const conn = new Connection(process.env.RPC_URL!, "confirmed");
+const conn = new Connection(process.env.RPC_URL!, {
+  commitment: "confirmed",
+  // The RPC key is domain-restricted; present the app's origin.
+  httpHeaders: { Origin: process.env.RPC_ORIGIN || "https://tailz-mauve.vercel.app" },
+});
 const bal = await conn.getBalance(wallet);
 console.log("balance (SOL):", bal / 1e9);
 const res = await fetch(`http://localhost:3000/api/deck`).then((r) => r.json());

@@ -14,7 +14,7 @@ export class VerifyError extends Error {
 let conn: Connection | null = null;
 export function serverConnection(): Connection {
   if (conn) return conn;
-  const url = (process.env.RPC_URL || process.env.NEXT_PUBLIC_RPC_URL || "").trim();
+  const url = (process.env.RPC_URL || "").trim();
   if (!url) throw new Error("RPC_URL is not set");
   // The RPC key is restricted to the app's domain (it is also used by browsers), so server calls
   // present that domain as their Origin. Override with RPC_ORIGIN (e.g. for local dev).

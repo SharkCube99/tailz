@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import type { Connection } from "@solana/web3.js";
 import { buildLockInTx, MAX_TX_BYTES, txSize } from "@/lib/memo";
 import type { Card, Direction, Sentiment } from "@/lib/types";
 import { CrowdBar } from "./Crowd";
@@ -20,6 +21,23 @@ const STAGE_LABEL: Record<Stage, string> = {
 
 function pendingKey(deckDate: string) {
   return `tailz:pending:${deckDate}`;
+}
+
+/**
+ * Polls the signature status instead of using a websocket subscription (the browser talks to the
+ * RPC through our /api/rpc proxy, which is plain HTTP). Gives up once the blockhash has expired.
+ */
+async function waitForConfirmation(connection: Connection, signature: string, lastValidBlockHeight: number) {
+  for (let i = 0; ; i++) {
+    const { value } = await connection.getSignatureStatuses([signature]);
+    const st = value[0];
+    if (st?.err) throw new Error("Transaction failed onchain");
+    if (st?.confirmationStatus === "confirmed" || st?.confirmationStatus === "finalized") return;
+    if (i % 5 === 4 && (await connection.getBlockHeight("confirmed")) > lastValidBlockHeight) {
+      throw new Error("Transaction expired before landing. Please try again.");
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
 }
 
 async function submit(signature: string, wallet: string): Promise<void> {
@@ -121,8 +139,7 @@ export function LockInBar({
       setPendingSaved(saved);
 
       setStage("confirming");
-      const conf = await connection.confirmTransaction({ signature, blockhash, lastValidBlockHeight }, "confirmed");
-      if (conf.value.err) throw new Error("Transaction failed onchain");
+      await waitForConfirmation(connection, signature, lastValidBlockHeight);
 
       setStage("submitting");
       await submit(signature, publicKey.toBase58());
