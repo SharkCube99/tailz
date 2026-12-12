@@ -16,10 +16,10 @@ COINGECKO_BASE_URL=https://pro-api.coingecko.com/api/v3
 
 # --- Solana (mainnet) ---
 NEXT_PUBLIC_SOLANA_CLUSTER=mainnet-beta
-# Paste a mainnet RPC URL (e.g. Helius). The public RPC blocks browser sends.
-NEXT_PUBLIC_RPC_URL=
-# Server-side RPC (can be the same URL)
+# Mainnet RPC URL (e.g. Helius). Server only: browsers reach it through /api/rpc.
 RPC_URL=
+# Origin sent to a domain-restricted RPC key (defaults to the production URL)
+RPC_ORIGIN=
 
 # --- Supabase (URL and anon key filled by Claude) ---
 SUPABASE_URL=
