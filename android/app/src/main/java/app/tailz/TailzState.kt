@@ -102,16 +102,11 @@ class TailzState(context: Context, val wallet: WalletManager, private val scope:
         lockError = null
         scope.launch {
             try {
-                val account = wallet.address ?: run {
-                    stage = Stage.Connecting
-                    wallet.connect(sender)
-                }
-                stage = Stage.Preparing
                 // Keep deck order, like the web app.
                 val ordered = d.cards.mapNotNull { c -> picks.firstOrNull { it.first == c.mint } }
-                val tx = Api.lockInTx(account, ordered)
-                stage = Stage.Signing
-                val sig = wallet.signAndSend(sender, tx.transaction, account)
+                stage = if (wallet.address == null) Stage.Connecting else Stage.Signing
+                // Connect, build and sign in one wallet session (see WalletManager.lockIn).
+                val (account, sig) = wallet.lockIn(sender) { addr -> Api.lockInTx(addr, ordered).transaction }
                 stage = Stage.Recording
                 Api.submit(sig, account)
                 lockedSignature = sig

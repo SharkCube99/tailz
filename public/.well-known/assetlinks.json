@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.tailz",
+      "sha256_cert_fingerprints": ["0C:AE:B4:36:16:71:5E:C1:AA:DD:CF:A6:4E:D6:A0:35:2A:44:7E:0E:F9:8A:56:7F:70:32:2D:3D:63:7E:6A:3D"]
+    }
+  }
+]
