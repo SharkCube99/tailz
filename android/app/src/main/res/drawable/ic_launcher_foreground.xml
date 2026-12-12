@@ -16,13 +16,24 @@
         <path
             android:fillColor="#FFFFFFFF"
             android:pathData="M42,31h26a5,5 0,0 1,5 5v36a5,5 0,0 1,-5 5h-26a5,5 0,0 1,-5 -5v-36a5,5 0,0 1,5 -5z" />
-        <!-- green up arrow, top half -->
-        <path
-            android:fillColor="#FF10B981"
-            android:pathData="M55,36l8,9h-5v7h-6v-7h-5z" />
-        <!-- red down arrow, bottom half -->
-        <path
-            android:fillColor="#FFF43F5E"
-            android:pathData="M52,56h6v7h5l-8,9l-8,-9h5z" />
+        <!-- Staggered pair in two parallel lanes (about 30 deg from horizontal): green points up-right in the upper lane,
+             red points down-left in the lower lane.
+             Both use one arrow shape (drawn pointing up around 0,0); a same-colour round-join stroke rounds every corner. -->
+        <group android:translateX="57" android:translateY="44" android:rotation="60" android:scaleX="1.15" android:scaleY="1.15">
+            <path
+                android:fillColor="#FF10B981"
+                android:strokeColor="#FF10B981"
+                android:strokeWidth="3"
+                android:strokeLineJoin="round"
+                android:pathData="M0,-9 L7,-0.5 L2.6,-0.5 L2.6,9 L-2.6,9 L-2.6,-0.5 L-7,-0.5 Z" />
+        </group>
+        <group android:translateX="53" android:translateY="64" android:rotation="240" android:scaleX="1.15" android:scaleY="1.15">
+            <path
+                android:fillColor="#FFF43F5E"
+                android:strokeColor="#FFF43F5E"
+                android:strokeWidth="3"
+                android:strokeLineJoin="round"
+                android:pathData="M0,-9 L7,-0.5 L2.6,-0.5 L2.6,9 L-2.6,9 L-2.6,-0.5 L-7,-0.5 Z" />
+        </group>
     </group>
 </vector>
