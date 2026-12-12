@@ -29,15 +29,32 @@ function memoIx(text: string): TransactionInstruction {
   return new TransactionInstruction({ programId: MEMO_PROGRAM_ID, keys: [], data: Buffer.from(text, "utf8") });
 }
 
+/**
+ * Compute budget for the memos. The Memo program's cost grows with memo length
+ * (measured on mainnet: ~18k CU for a 46-byte call memo, ~8k for the header), so budget per byte with headroom.
+ */
+export const CU_PER_MEMO_BYTE = 500;
+export const CU_BASE = 10_000;
+
+export function estimateComputeUnits(memos: string[]): number {
+  const bytes = memos.reduce((n, m) => n + Buffer.byteLength(m, "utf8"), 0);
+  return Math.min(1_400_000, CU_BASE + bytes * CU_PER_MEMO_BYTE);
+}
+
 /** Builds the unsigned lock-in transaction. Caller sets recentBlockhash before signing. */
-export function buildLockInTx(payer: PublicKey, deckDate: string, calls: MemoCall[]): Transaction {
+export function buildLockInTx(
+  payer: PublicKey,
+  deckDate: string,
+  calls: MemoCall[],
+  computeUnits?: number,
+): Transaction {
   if (calls.length === 0 || calls.length > MAX_CALLS_PER_TX) throw new Error(`Expected 1-${MAX_CALLS_PER_TX} calls`);
+  const memos = [headerMemo(deckDate), ...calls.map(callMemo)];
   const tx = new Transaction({ feePayer: payer });
-  // Small priority fee so the tx lands promptly on mainnet (~0.000001 SOL extra).
-  tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: 120_000 }));
+  tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: computeUnits ?? estimateComputeUnits(memos) }));
+  // Small priority fee so the tx lands promptly on mainnet (~0.000003 SOL extra at the full budget).
   tx.add(ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 10_000 }));
-  tx.add(memoIx(headerMemo(deckDate)));
-  for (const c of calls) tx.add(memoIx(callMemo(c)));
+  for (const m of memos) tx.add(memoIx(m));
   return tx;
 }
 

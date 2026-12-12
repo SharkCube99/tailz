@@ -89,6 +89,24 @@ export default function PlayPage() {
     <div className="flex flex-1 flex-col items-center">
       <div className="mb-3 w-full text-center">
         <h1 className="text-sm font-semibold uppercase tracking-[0.2em] text-white/40">Deck · {deck.deckDate}</h1>
+        <details className="mx-auto mt-2 max-w-sm text-left text-xs text-white/60">
+          <summary className="cursor-pointer text-center text-violet-300">How it works</summary>
+          <div className="mt-2 space-y-1.5 rounded-2xl bg-white/5 p-3 leading-relaxed">
+            <p>
+              For each token, guess whether its price will <b>change more than SOL&apos;s</b> over the next 24 hours.
+              Swipe <b className="text-emerald-300">right</b> if it will do better, <b className="text-rose-300">left</b>{" "}
+              if it will do worse.
+            </p>
+            <p>
+              Example: the token goes <b>+8%</b> and SOL goes <b>+3%</b> → right wins. SOL falls 5% and the token falls
+              only 2% → right still wins, because it did better than SOL.
+            </p>
+            <p>
+              Lock in all 10 with one wallet signature. After 24h we compare prices from CoinGecko: +10 points per correct
+              call, more for streaks and tiny tokens.
+            </p>
+          </div>
+        </details>
       </div>
 
       <CardStack deckDate={deck.deckDate} cards={open} onComplete={onComplete} />

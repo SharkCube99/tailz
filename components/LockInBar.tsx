@@ -37,7 +37,11 @@ async function submit(signature: string, wallet: string): Promise<void> {
 }
 
 function friendly(e: unknown): string {
-  const msg = e instanceof Error ? e.message : String(e);
+  // Wallet adapter errors wrap the wallet's own error; its message is the useful part.
+  const inner = (e as { error?: { message?: string } })?.error?.message;
+  const outer = e instanceof Error ? e.message : String(e);
+  const msg = inner && inner !== outer ? `${outer}: ${inner}` : outer;
+  console.error("[lock-in]", e);
   if (/reject|denied|cancel/i.test(msg)) return "You cancelled the signature. Your swipes are still saved.";
   if (/insufficient|0x1\b|debit an account/i.test(msg)) return "Your wallet needs a little SOL (about 0.00001) for the network fee.";
   if (/block height exceeded|expired/i.test(msg)) return "The network was slow and the transaction expired. Try again.";

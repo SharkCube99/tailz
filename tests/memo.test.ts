@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { Keypair } from "@solana/web3.js";
-import { buildLockInTx, MAX_TX_BYTES, MEMO_PROGRAM_ID, parseMemos, txSize, type MemoCall } from "@/lib/memo";
+import {
+  buildLockInTx,
+  callMemo,
+  estimateComputeUnits,
+  headerMemo,
+  MAX_TX_BYTES,
+  MEMO_PROGRAM_ID,
+  parseMemos,
+  txSize,
+  type MemoCall,
+} from "@/lib/memo";
 
 const mint = () => Keypair.generate().publicKey.toBase58();
 
@@ -32,6 +42,12 @@ describe("lock-in memo transaction", () => {
   it("round-trips through parseMemos", () => {
     const { memos } = memosOf(tenCalls);
     expect(parseMemos(memos)).toEqual({ deckDate: "2026-12-12", calls: tenCalls });
+  });
+
+  it("budgets enough compute for 10 memos (measured 189,130 CU on mainnet, Dec 2026)", () => {
+    const units = estimateComputeUnits([headerMemo("2026-12-12"), ...tenCalls.map(callMemo)]);
+    expect(units).toBeGreaterThan(189_130 * 1.2);
+    expect(units).toBeLessThan(400_000);
   });
 
   it("rejects 0 or more than 10 calls when building", () => {

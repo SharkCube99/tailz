@@ -113,7 +113,10 @@ export function SwipeCard({
         </div>
 
         <div className="mt-auto pt-4 text-center">
-          <div className="text-lg font-bold">Will it beat SOL in 24h?</div>
+          <div className="text-lg font-bold leading-tight">Will ${card.symbol} do better than SOL over the next 24h?</div>
+          <div className="mt-1 text-xs text-white/45">
+            <span className="text-rose-300">← worse than SOL</span> · <span className="text-emerald-300">better than SOL →</span>
+          </div>
           <a
             href={`https://www.geckoterminal.com/solana/pools/${card.poolAddress}`}
             target="_blank"
