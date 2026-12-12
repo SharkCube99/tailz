@@ -1,6 +1,7 @@
 import type { Profile, ProfileCall } from "@/lib/types";
 import { pct, shortAddr, usdPrice } from "@/lib/format";
 import { accountUrl, txUrl } from "@/lib/explorer";
+import { CrowdBar } from "./Crowd";
 
 function untilText(iso: string): string {
   const ms = Date.parse(iso) - Date.now();
@@ -80,6 +81,7 @@ export function CallRow({ call }: { call: ProfileCall }) {
           <span className={`text-xs ${call.direction === "UP" ? "text-emerald-400" : "text-rose-400"}`}>
             {call.direction === "UP" ? "↑ up" : "↓ down"}
           </span>
+          <CrowdBar s={call.crowd} className="ml-auto" />
         </div>
         <div className="text-xs text-white/45">
           {call.status === "OPEN" ? (

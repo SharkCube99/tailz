@@ -1,5 +1,6 @@
 import "server-only";
 import { num } from "./coingecko";
+import { crowdSentiment } from "./sentiment";
 import { db } from "./supabase";
 import type { CallStatus, Direction, Profile, ProfileCall } from "./types";
 
@@ -32,6 +33,7 @@ export async function getProfile(wallet: string, limit = 100): Promise<Profile> 
 
   // Token metadata comes from the deck the call was made on.
   const meta = new Map<string, { symbol: string; name: string; image_url: string | null }>();
+  const crowd = await crowdSentiment(rows.map((r) => r.deck_date));
   if (rows.length) {
     const { data: deckRows, error } = await db()
       .from("decks")
@@ -63,6 +65,7 @@ export async function getProfile(wallet: string, limit = 100): Promise<Profile> 
       txSignature: r.tx_signature,
       calledAt: r.called_at,
       settleAt: r.settle_at,
+      crowd: crowd.get(`${r.deck_date}|${r.mint}`) ?? null,
     };
   });
 

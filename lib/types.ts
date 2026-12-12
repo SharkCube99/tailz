@@ -16,11 +16,16 @@ export type Card = {
 
 export type Direction = "UP" | "DOWN";
 
+/** Locked-in calls from all players for one token on one deck day. */
+export type Sentiment = { up: number; down: number };
+
 export type DeckResponse = {
   deckDate: string;
   cards: Card[];
   /** mints this wallet has already locked in today */
   called: Record<string, Direction>;
+  /** crowd sentiment per mint for today's deck */
+  sentiment: Record<string, Sentiment>;
 };
 
 export type CallStatus = "OPEN" | "WIN" | "LOSS" | "VOID";
@@ -45,6 +50,7 @@ export type ProfileCall = {
   txSignature: string;
   calledAt: string;
   settleAt: string;
+  crowd: Sentiment | null;
 };
 
 export type Profile = {

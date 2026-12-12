@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { AnimatePresence } from "motion/react";
-import type { Card, Direction } from "@/lib/types";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import type { Card, Direction, Sentiment } from "@/lib/types";
+import { crowdMessage } from "./Crowd";
 import { SwipeCard } from "./SwipeCard";
 
 type Picks = Record<string, Direction>;
@@ -29,16 +30,20 @@ function restore(deckDate: string, cards: Card[]): { picks: Picks; order: string
 export function CardStack({
   deckDate,
   cards,
+  sentiment,
   onComplete,
 }: {
   deckDate: string;
   cards: Card[];
+  sentiment: Record<string, Sentiment>;
   /** Called with picks in deck order whenever every card has a pick. */
   onComplete: (picks: { card: Card; direction: Direction }[] | null) => void;
 }) {
   // Swipes are queued locally (restored on reload) until they are signed.
   const [{ picks, order }, setState] = useState<{ picks: Picks; order: string[] }>(() => restore(deckDate, cards));
   const [lastDir, setLastDir] = useState<Direction>("UP");
+  const [toast, setToast] = useState<{ id: number; text: string; agree: boolean } | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     localStorage.setItem(storageKey(deckDate), JSON.stringify({ picks, order }));
@@ -57,8 +62,16 @@ export function CardStack({
       setLastDir(dir);
       setState((s) => ({ picks: { ...s.picks, [top.mint]: dir }, order: [...s.order, top.mint] }));
       if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.(12);
+
+      // Crowd sentiment reveal (only after the swipe, so it doesn't sway the pick).
+      const s = sentiment[top.mint] ?? { up: 0, down: 0 };
+      const n = s.up + s.down;
+      const agree = n === 0 || (dir === "UP" ? s.up : s.down) * 2 >= n;
+      setToast({ id: Date.now(), text: crowdMessage(top.symbol, dir, s), agree });
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+      toastTimer.current = setTimeout(() => setToast(null), 2200);
     },
-    [top],
+    [top, sentiment],
   );
 
   const undo = useCallback(() => {
@@ -107,6 +120,24 @@ export function CardStack({
               const depth = remaining.indexOf(card);
               return <SwipeCard key={card.mint} card={card} depth={depth} active={depth === 0} onSwipe={swipe} />;
             })}
+        </AnimatePresence>
+      </div>
+
+      <div className="pointer-events-none relative h-0 w-full" aria-live="polite">
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              key={toast.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className={`absolute inset-x-6 -top-14 z-20 rounded-2xl px-4 py-2.5 text-center text-sm font-semibold shadow-lg backdrop-blur ${
+                toast.agree ? "bg-zinc-800/95 text-white" : "bg-amber-400/90 text-zinc-950"
+              }`}
+            >
+              👥 {toast.text}
+            </motion.div>
+          )}
         </AnimatePresence>
       </div>
 

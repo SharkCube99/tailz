@@ -4,7 +4,8 @@ import { useCallback, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { buildLockInTx, MAX_TX_BYTES, txSize } from "@/lib/memo";
-import type { Card, Direction } from "@/lib/types";
+import type { Card, Direction, Sentiment } from "@/lib/types";
+import { CrowdBar } from "./Crowd";
 
 type Pick = { card: Card; direction: Direction };
 type Stage = "idle" | "signing" | "confirming" | "submitting" | "error";
@@ -51,10 +52,12 @@ function friendly(e: unknown): string {
 export function LockInBar({
   deckDate,
   picks,
+  sentiment,
   onLocked,
 }: {
   deckDate: string;
   picks: Pick[];
+  sentiment: Record<string, Sentiment>;
   onLocked: (signature: string) => void;
 }) {
   const { publicKey, sendTransaction, connected } = useWallet();
@@ -137,11 +140,14 @@ export function LockInBar({
       <p className="text-center text-lg font-black">Your calls</p>
       <ul className="mt-3 grid grid-cols-2 gap-2">
         {picks.map(({ card, direction }) => (
-          <li key={card.mint} className="flex items-center justify-between gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm">
-            <span className="truncate font-bold">${card.symbol}</span>
-            <span className={`shrink-0 ${direction === "UP" ? "text-emerald-400" : "text-rose-400"}`}>
-              {direction === "UP" ? "↑ up" : "↓ down"}
-            </span>
+          <li key={card.mint} className="rounded-xl bg-white/5 px-3 py-2 text-sm">
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate font-bold">${card.symbol}</span>
+              <span className={`shrink-0 ${direction === "UP" ? "text-emerald-400" : "text-rose-400"}`}>
+                {direction === "UP" ? "↑ up" : "↓ down"}
+              </span>
+            </div>
+            <CrowdBar s={sentiment[card.mint]} className="mt-1" />
           </li>
         ))}
       </ul>

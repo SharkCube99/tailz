@@ -109,8 +109,8 @@ export default function PlayPage() {
         </details>
       </div>
 
-      <CardStack deckDate={deck.deckDate} cards={open} onComplete={onComplete} />
-      {picks && <LockInBar deckDate={deck.deckDate} picks={picks} onLocked={onLocked} />}
+      <CardStack deckDate={deck.deckDate} cards={open} sentiment={deck.sentiment} onComplete={onComplete} />
+      {picks && <LockInBar deckDate={deck.deckDate} picks={picks} sentiment={deck.sentiment} onLocked={onLocked} />}
     </div>
   );
 }

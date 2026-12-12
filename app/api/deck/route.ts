@@ -1,9 +1,10 @@
 import type { NextRequest } from "next/server";
 import { errorJson, isWallet, json } from "@/lib/api";
 import { getOrBuildDeck } from "@/lib/deck";
+import { crowdSentiment } from "@/lib/sentiment";
 import { db } from "@/lib/supabase";
 import { deckDate } from "@/lib/time";
-import type { DeckResponse, Direction } from "@/lib/types";
+import type { DeckResponse, Direction, Sentiment } from "@/lib/types";
 
 export async function GET(req: NextRequest) {
   try {
@@ -22,7 +23,11 @@ export async function GET(req: NextRequest) {
       for (const r of data ?? []) called[r.mint] = r.direction as Direction;
     }
 
-    const body: DeckResponse = { deckDate: date, cards, called };
+    const crowd = await crowdSentiment([date]);
+    const sentiment: Record<string, Sentiment> = {};
+    for (const c of cards) sentiment[c.mint] = crowd.get(`${date}|${c.mint}`) ?? { up: 0, down: 0 };
+
+    const body: DeckResponse = { deckDate: date, cards, called, sentiment };
     return json(body);
   } catch (e) {
     return errorJson(e);
