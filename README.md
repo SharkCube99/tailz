@@ -2,7 +2,7 @@
 
 **Live:** https://tailz-mauve.vercel.app (product page) · **Play:** https://tailz-mauve.vercel.app/play · Built for the Long Tail Hackathon (CoinGecko API × Superteam), Consumer Apps track.
 
-**Platforms:** web (any desktop wallet extension, or a mobile wallet's in-app browser) · Android app (APK, in progress) · iOS coming soon.
+**Platforms:** web (any desktop wallet extension, or a mobile wallet's in-app browser) · native Android app (APK, see [Android app](#android-app)) · iOS coming soon.
 
 Tailz is a daily swipe game over long-tail Solana tokens. Each day you get a deck of 10 small-cap tokens pulled live from CoinGecko's onchain data. For each one you guess where the price will be 24 hours later: swipe **right for up**, **left for down**. When the deck is done you sign **one Solana transaction** that writes all 10 calls onchain as Memo instructions. After 24h the server settles every call against CoinGecko prices and you earn points, streaks and a public Alpha Score.
 
@@ -68,6 +68,14 @@ Tailz is also a [Solana Action](https://solana.com/docs/advanced/actions), so th
 - Action chaining: after it confirms, the client posts `{ account, signature }` to `/api/actions/swipe/next`. That endpoint verifies and records the call with exactly the same code as the in-app lock-in (`lib/lockin.ts`), then serves the next card the wallet hasn't called. After the last one it returns a "completed" card with a link to the player's results.
 - Raw action (what a blink client reads): https://tailz-mauve.vercel.app/api/actions/swipe
 
+## Android app
+
+A native Kotlin + Jetpack Compose app in [`android/`](android), on the same backend as the site. The swipe deck has drag gestures, a crowd toast after each swipe, and the Results and Leaderboard tabs.
+
+- **No keys and no transaction code on the device.** `POST /api/tx/lockin` builds the unsigned memo transaction for the player's calls. The app passes it to the player's wallet through **Solana Mobile Wallet Adapter** (`signAndSendTransactions`, works with Phantom, Solflare, Seed Vault). It then posts the signature to `/api/calls/submit`, which verifies it onchain like the web flow does.
+- Swipes are saved on the device until they are signed, so closing the app loses nothing.
+- Build: `cd android && ./gradlew assembleRelease` (JDK 17+, Android SDK 36). Release signing reads the gitignored `android/keystore.properties`; without it the build falls back to the debug key.
+
 ## Stack
 
 - Next.js 16 (App Router, Turbopack), React 19, Tailwind 4, Motion.
@@ -77,10 +85,11 @@ Tailz is also a [Solana Action](https://solana.com/docs/advanced/actions), so th
 
 ```
 app/         (site)/page.tsx (landing) · (game)/ play/ · results/ · leaderboard/ · profile/[wallet]/ (+ opengraph-image)
-app/api/     deck · calls/submit · me · leaderboard · cron/build-deck · cron/settle · actions/swipe (+ next, image)
+app/api/     deck · calls/submit · tx/lockin · rpc · me · leaderboard · cron/build-deck · cron/settle · actions/swipe (+ next, image)
 lib/         coingecko · deck · memo · verify · lockin · blink · scoring · settle · sentiment · profile
 components/  SwipeCard · CardStack · LockInBar · Crowd · ProfileView · ShareButton · landing/
 supabase/migrations/  0001–0007
+android/     Kotlin + Compose app (Api · Wallet (MWA) · TailzState · ui/Play · Results · Leaderboard)
 ```
 
 ## Run locally
