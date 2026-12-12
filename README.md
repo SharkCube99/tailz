@@ -2,7 +2,7 @@
 
 **Live:** https://tailz-mauve.vercel.app (product page) · **Play:** https://tailz-mauve.vercel.app/play · Built for the Long Tail Hackathon (CoinGecko API × Superteam), Consumer Apps track.
 
-**Platforms:** web (any desktop wallet extension, or a mobile wallet's in-app browser) · native Android app (APK, see [Android app](#android-app)) · iOS coming soon.
+**Platforms:** web (any desktop wallet extension, or a mobile wallet's in-app browser) · native Android app ([download the APK](https://github.com/SharkCube99/tailz/releases/latest/download/tailz.apk), see [Android app](#android-app)) · iOS coming soon.
 
 Tailz is a daily swipe game over long-tail Solana tokens. Each day you get a deck of 10 small-cap tokens pulled live from CoinGecko's onchain data. For each one you guess where the price will be 24 hours later: swipe **right for up**, **left for down**. When the deck is done you sign **one Solana transaction** that writes all 10 calls onchain as Memo instructions. After 24h the server settles every call against CoinGecko prices and you earn points, streaks and a public Alpha Score.
 
