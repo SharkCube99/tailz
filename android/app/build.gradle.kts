@@ -28,6 +28,9 @@ android {
         versionCode = (appVersion["versionCode"] as Number).toInt()
         versionName = appVersion["versionName"] as String
         buildConfigField("String", "API_BASE", "\"https://tailz-mauve.vercel.app\"")
+        // Identity shown to wallets (Mobile Wallet Adapter). Wallets verify it via /.well-known/assetlinks.json,
+        // which must be served without a redirect: the apex tailz.world redirects to www, so use www.
+        buildConfigField("String", "WALLET_IDENTITY_URI", "\"https://www.tailz.world\"")
     }
 
     signingConfigs {

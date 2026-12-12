@@ -20,13 +20,14 @@ class WalletManager(context: Context) {
 
     private val adapter = MobileWalletAdapter(
         connectionIdentity = ConnectionIdentity(
-            identityUri = Uri.parse(BuildConfig.API_BASE),
+            identityUri = Uri.parse(BuildConfig.WALLET_IDENTITY_URI), // verified via its assetlinks.json
             iconUri = Uri.parse("favicon.ico"), // relative to identityUri, per the MWA spec
             identityName = "Tailz",
         ),
     ).apply {
         blockchain = Solana.Mainnet
-        authToken = prefs.getString(KEY_TOKEN, null)
+        // A token issued under a different identity URI isn't valid for this one; start a fresh authorization.
+        authToken = if (prefs.getString(KEY_IDENTITY, null) == BuildConfig.WALLET_IDENTITY_URI) prefs.getString(KEY_TOKEN, null) else null
     }
 
     /** Base58 address of the connected wallet, or null. */
@@ -36,7 +37,8 @@ class WalletManager(context: Context) {
     private fun remember(pubkey: ByteArray): String {
         val addr = Base58.encode(pubkey)
         address = addr
-        prefs.edit().putString(KEY_ADDRESS, addr).putString(KEY_TOKEN, adapter.authToken).apply()
+        prefs.edit().putString(KEY_ADDRESS, addr).putString(KEY_TOKEN, adapter.authToken)
+            .putString(KEY_IDENTITY, BuildConfig.WALLET_IDENTITY_URI).apply()
         return addr
     }
 
@@ -111,6 +113,7 @@ class WalletManager(context: Context) {
     companion object {
         private const val KEY_ADDRESS = "wallet_address"
         private const val KEY_TOKEN = "wallet_auth_token"
+        private const val KEY_IDENTITY = "wallet_identity_uri"
     }
 }
 
