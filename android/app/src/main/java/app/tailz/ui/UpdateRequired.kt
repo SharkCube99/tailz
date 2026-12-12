@@ -17,11 +17,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -36,6 +39,8 @@ fun UpdateRequired(update: AppUpdate) {
     val ctx = LocalContext.current
     // Back leaves the app; there is no way past this screen without updating.
     BackHandler { (ctx as? Activity)?.finish() }
+    // Shown outside the Scaffold, so set the default text color explicitly (otherwise it is black).
+    CompositionLocalProvider(LocalContentColor provides Color.White) {
     Box(Modifier.fillMaxSize().background(Tz.Bg).padding(24.dp), contentAlignment = Alignment.Center) {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Tz.Surface)
@@ -74,5 +79,6 @@ fun UpdateRequired(update: AppUpdate) {
                 textAlign = TextAlign.Center,
             )
         }
+    }
     }
 }

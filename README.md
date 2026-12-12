@@ -74,6 +74,12 @@ A native Kotlin + Jetpack Compose app in [`android/`](android), on the same back
 
 - **No keys and no transaction code on the device.** `POST /api/tx/lockin` builds the unsigned memo transaction for the player's calls. The app passes it to the player's wallet through **Solana Mobile Wallet Adapter** (`signAndSendTransactions`, works with Phantom, Solflare, Seed Vault). It then posts the signature to `/api/calls/submit`, which verifies it onchain like the web flow does.
 - Swipes are saved on the device until they are signed, so closing the app loses nothing.
+- **Forced updates.** On every launch and resume the app calls `GET /api/app/version`. Any install below `minVersionCode` gets a blocking **Update required** screen with a download link; there is no way into the app without updating. The check fails open when offline. [`app-version.json`](app-version.json) is the single source of truth: Gradle reads `versionCode` / `versionName` from it and the API serves it. Every release is mandatory unless it sets a lower `minVersionCode`.
+- **Releasing an update, in this order:**
+  1. Bump `versionCode` (+1), `versionName` and `notes` in `app-version.json` (don't push yet).
+  2. `cd android && ./gradlew assembleRelease`, signed with the same release keystore, so it installs over the old app and keeps players' data.
+  3. Publish the APK as a GitHub release asset named `tailz.apk`.
+  4. Push the bumped `app-version.json`. Vercel deploys and older installs are blocked until they update. If you push before step 3, blocked players would download the old APK again.
 - Build: `cd android && ./gradlew assembleRelease` (JDK 17+, Android SDK 36). Release signing reads the gitignored `android/keystore.properties`; without it the build falls back to the debug key.
 
 ## Stack
@@ -85,7 +91,7 @@ A native Kotlin + Jetpack Compose app in [`android/`](android), on the same back
 
 ```
 app/         (site)/page.tsx (landing) · (game)/ play/ · results/ · leaderboard/ · profile/[wallet]/ (+ opengraph-image)
-app/api/     deck · calls/submit · tx/lockin · rpc · me · leaderboard · cron/build-deck · cron/settle · actions/swipe (+ next, image)
+app/api/     deck · calls/submit · tx/lockin · rpc · app/version · me · leaderboard · cron/build-deck · cron/settle · actions/swipe (+ next, image)
 lib/         coingecko · deck · memo · verify · lockin · blink · scoring · settle · sentiment · profile
 components/  SwipeCard · CardStack · LockInBar · Crowd · ProfileView · ShareButton · landing/
 supabase/migrations/  0001–0007
