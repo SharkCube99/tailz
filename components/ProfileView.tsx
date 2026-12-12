@@ -78,10 +78,9 @@ export function CallRow({ call }: { call: ProfileCall }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="truncate font-bold">${call.symbol}</span>
-          <span className={`text-xs ${call.direction === "UP" ? "text-emerald-400" : "text-rose-400"}`}>
+          <span className={`shrink-0 text-xs ${call.direction === "UP" ? "text-emerald-400" : "text-rose-400"}`}>
             {call.direction === "UP" ? "↑ up" : "↓ down"}
           </span>
-          <CrowdBar s={call.crowd} className="ml-auto" />
         </div>
         <div className="text-xs text-white/45">
           {call.status === "OPEN" ? (
@@ -97,6 +96,7 @@ export function CallRow({ call }: { call: ProfileCall }) {
             </>
           )}
         </div>
+        <CrowdBar s={call.crowd} className="mt-1" />
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
         <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${BADGE[label]}`}>{label}</span>

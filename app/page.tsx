@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { CardStack } from "@/components/CardStack";
 import { LockInBar } from "@/components/LockInBar";
+import { ShareButton } from "@/components/ShareButton";
 import { txUrl } from "@/lib/explorer";
 import type { Card, DeckResponse, Direction } from "@/lib/types";
 
@@ -78,9 +79,18 @@ export default function PlayPage() {
             ✓ Signed onchain · view on Solscan ↗
           </a>
         )}
-        <Link href="/results" className="mt-6 rounded-full bg-violet-500 px-6 py-3 font-bold">
-          See my calls
-        </Link>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <Link href="/results" className="rounded-full bg-violet-500 px-6 py-3 font-bold">
+            See my calls
+          </Link>
+          {wallet && (
+            <ShareButton
+              wallet={wallet}
+              className="py-3"
+              text={`Locked in my ${deck.cards.length} calls on today's Tailz deck. Up or down on long-tail Solana tokens, signed onchain. Check back in 24h.`}
+            />
+          )}
+        </div>
       </Centered>
     );
   }

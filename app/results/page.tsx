@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { CallList, StatsHeader } from "@/components/ProfileView";
+import { ShareButton } from "@/components/ShareButton";
+import { profileShareText } from "@/lib/share";
 import type { Profile } from "@/lib/types";
 
 export default function ResultsPage() {
@@ -53,7 +55,8 @@ export default function ResultsPage() {
   return (
     <div className="space-y-5">
       <StatsHeader profile={profile} />
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between gap-3">
+        <ShareButton wallet={wallet} text={profileShareText(profile)} />
         <Link href={`/profile/${wallet}`} className="text-xs text-white/50 underline underline-offset-4">
           Public profile ↗
         </Link>

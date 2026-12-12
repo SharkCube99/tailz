@@ -14,7 +14,7 @@ export function CrowdBar({ s, className = "" }: { s: Sentiment | null | undefine
       <span className="relative h-1.5 w-12 overflow-hidden rounded-full bg-rose-400/70">
         <span className="absolute inset-y-0 left-0 bg-emerald-400" style={{ width: `${pct}%` }} />
       </span>
-      {pct}% up
+      <span className="whitespace-nowrap">crowd {pct}% up</span>
     </span>
   );
 }

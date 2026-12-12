@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tailz: swipe the Solana long tail
 
-## Getting Started
+**Live:** https://tailz-mauve.vercel.app · Built for the Long Tail Hackathon (CoinGecko API × Superteam), Consumer Apps track.
 
-First, run the development server:
+Tailz is a daily swipe game over long-tail Solana tokens. Each day you get a deck of 10 small-cap tokens pulled live from CoinGecko's onchain data. For each one you guess where the price will be 24 hours later: swipe **right for up**, **left for down**. When the deck is done you sign **one Solana transaction** that writes all 10 calls onchain as Memo instructions. After 24h the server settles every call against CoinGecko prices and you earn points, streaks and a public Alpha Score.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+> Game only. No money is staked and nothing is paid out. The only cost is the Solana network fee for the one signature (about 0.00001 SOL).
+
+## Why
+
+The long tail is where most Solana tokens live, and where most people lose money because they have never practised reading it. Tailz turns that into a 60-second daily habit with a verifiable track record:
+
+- **Discovery:** every deck surfaces 10 tokens you have probably never seen. Fresh pools, trending pools and volume leaders, all filtered for real liquidity.
+- **Skin in the game, no money at risk:** calls are signed by your wallet and timestamped onchain, so a score can't be faked or edited after the fact.
+- **Social:** after each swipe you see what the crowd called. The leaderboard and a shareable score card (with an OG image) let you compare.
+
+## How a day works
+
+1. **Deck build (00:05 UTC, Vercel Cron):** pull candidates from CoinGecko, filter, pick 10, and store them with a 24-point hourly sparkline.
+2. **Swipe:** drag the card, tap the buttons or use the ← → keys. Picks are saved locally until you sign, and you can undo.
+3. **Lock in:** one transaction with a header memo `tailz:v1|<date>` plus one memo per call, `<mint>|U` or `<mint>|D`. The server fetches the confirmed transaction, checks the signer, the memos, the deck and the date, then records the entry prices.
+4. **Settle (hourly, GitHub Actions; also when you open your results):** calls older than 24h are scored against current CoinGecko prices.
+5. **Score:**
+   - **+10** for a correct call, times a streak multiplier: ×1.5 after 3 straight wins, ×2 after 6.
+   - **+5** bonus when the token's liquidity at call time was under $100k.
+   - A token that rugs (price gone, or liquidity under $1k) counts as **down**.
+
+## CoinGecko API usage
+
+All market data comes from the CoinGecko Pro API (`x-cg-pro-api-key`). Server side only, with a short in-memory cache and retry on 429/5xx (`lib/coingecko.ts`).
+
+| Endpoint | Used for |
+| --- | --- |
+| `GET /onchain/networks/solana/trending_pools?duration=24h\|6h` | Trending candidates for the deck, and the "fresh" bucket (6h trending) |
+| `GET /onchain/networks/solana/new_pools` | Fresh-pool candidates (pools 1–7 days old) |
+| `GET /onchain/networks/solana/pools?sort=h24_volume_usd_desc` | Volume-leader candidates |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/hour` | 24h hourly sparkline on each card |
+| `GET /onchain/simple/networks/solana/token_price/{addresses}?include_total_reserve_in_usd=true` | Entry price and liquidity at lock-in, then exit price and rug check at settlement (batched, up to 100 tokens per call) |
+| `GET /simple/price?ids=solana&vs_currencies=usd` | SOL reference price stored with each call |
+
+**Deck filters:**
+- Liquidity between $25k and $3M; 24h volume of at least $10k; pool at least 24h old.
+- Excluded: stablecoins, wSOL, wrapped BTC/ETH and liquid-staking tokens.
+- No repeats from the last 3 decks.
+
+**Mix:** 3 fresh, 4 trending and 3 volume leaders.
+
+## Solana usage
+
+- **Wallets:** Solana Wallet Adapter, with Wallet Standard auto-detect (Phantom, Solflare, Backpack and others) and Mobile Wallet Adapter on Android.
+- **Onchain record:** the [Memo program](https://solscan.io/account/MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr) (`MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`). Each lock-in is one transaction: ComputeBudget instructions sized from the memo bytes, a header memo, and one memo per call (`lib/memo.ts`).
+- **Server verification (`lib/verify.ts`):**
+  - The transaction is confirmed with no error.
+  - The fee payer is the signer and matches the claimed wallet.
+  - The memos parse correctly, every token is on that day's deck, and the block time falls on the deck date.
+  - A signature can be submitted only once, and each wallet gets one call per token per day (enforced in Postgres).
+- **Example lock-in on mainnet:** [4YwCVYVv…J5vQu](https://solscan.io/tx/4YwCVYVvwSCof3cyj7uS8uJwAvmjGT1G3FycjxnULbQognkgfHmGTLoN6exwDEWZ2PrujSSms1B9s8aKoo9J5vQu)
+
+## Stack
+
+- Next.js 16 (App Router, Turbopack), React 19, Tailwind 4, Motion.
+- Supabase Postgres. RLS is on with no public policies; all access goes through the server's service role. Writes go through atomic SQL functions: `submit_calls`, and `settle_wallet` with optimistic concurrency.
+- Vercel, with a daily cron for the deck. GitHub Actions runs the hourly settlement.
+- Vitest for unit tests of memo parsing, scoring and crowd messages.
+
+```
+app/         page.tsx (play) · results/ · leaderboard/ · profile/[wallet]/ (+ opengraph-image)
+app/api/     deck · calls/submit · me · leaderboard · cron/build-deck · cron/settle
+lib/         coingecko · deck · memo · verify · scoring · settle · sentiment · profile
+components/  SwipeCard · CardStack · LockInBar · Crowd · ProfileView · ShareButton
+supabase/migrations/  0001–0007
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm install
+cp .env.example .env.local   # fill in the keys below
+pnpm dev                     # http://localhost:3000
+pnpm test                    # unit tests
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Notes |
+| --- | --- |
+| `COINGECKO_API_KEY` | CoinGecko Pro / Analyst key (server only) |
+| `NEXT_PUBLIC_RPC_URL`, `RPC_URL` | Solana mainnet RPC (e.g. Helius). The public one is sent to browsers, so restrict it by domain |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Apply `supabase/migrations/*.sql` in order |
+| `CRON_SECRET` | Bearer token for `/api/cron/*` |
+| `SETTLE_WINDOW_HOURS` | Defaults to 24 |
 
-## Learn More
+For the hourly settlement on GitHub Actions, add the repository secrets `APP_URL` and `CRON_SECRET`.
 
-To learn more about Next.js, take a look at the following resources:
+## Built during the hackathon
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+All code in this repository was written during the hackathon window (December 2026). Commit history: https://github.com/SharkCube99/tailz/commits/master
