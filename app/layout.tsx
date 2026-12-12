@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { WalletProviders } from "@/components/WalletProviders";
-import { Header } from "@/components/Header";
+import { Header, TabBar } from "@/components/Header";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -22,10 +22,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <WalletProviders>
           <Header />
           <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-4">{children}</main>
-          <footer className="mx-auto w-full max-w-md px-4 pb-6 text-center text-[11px] leading-relaxed text-white/35">
+          <footer className="mx-auto w-full max-w-md px-4 pb-24 text-center text-[11px] leading-relaxed text-white/35">
             Game only. Not financial advice. No money is staked. Long-tail tokens are extremely risky and can go to
             zero. Data from CoinGecko.
           </footer>
+          <TabBar />
         </WalletProviders>
       </body>
     </html>

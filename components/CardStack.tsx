@@ -96,7 +96,9 @@ export function CardStack({
         ))}
       </div>
 
-      <div className="relative aspect-[3/4] max-h-[62vh] w-full">
+      <div
+        className={`relative w-full transition-[height] duration-300 ${top ? "aspect-[3/4] max-h-[62vh]" : "h-0"}`}
+      >
         <AnimatePresence custom={lastDir}>
           {remaining
             .slice(0, 3)

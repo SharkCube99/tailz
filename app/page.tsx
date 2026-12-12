@@ -84,7 +84,7 @@ function LockIn({ picks, connected }: { picks: Pick[]; connected: boolean }) {
       <p className="text-center text-lg font-black">Your calls</p>
       <ul className="mt-3 grid grid-cols-2 gap-2">
         {picks.map(({ card, direction }) => (
-          <li key={card.mint} className="flex items-center justify-between rounded-xl bg-white/5 px-3 py-2 text-sm">
+          <li key={card.mint} className="flex items-center justify-between gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm">
             <span className="truncate font-bold">${card.symbol}</span>
             <span className={direction === "UP" ? "text-emerald-400" : "text-rose-400"}>
               {direction === "UP" ? "↑ beats" : "↓ lags"}

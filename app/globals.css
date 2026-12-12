@@ -22,6 +22,7 @@ body {
   font-size: 13px;
   font-family: inherit;
   background: rgb(139 92 246);
+  white-space: nowrap;
 }
 .tailz-wallet .wallet-adapter-button:not([disabled]):hover {
   background: rgb(124 58 237);

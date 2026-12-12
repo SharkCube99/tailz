@@ -24,7 +24,7 @@ export class CoinGeckoError extends Error {
 }
 
 async function cg<T>(path: string, ttlMs: number): Promise<T> {
-  const key = process.env.COINGECKO_API_KEY;
+  const key = process.env.COINGECKO_API_KEY?.trim();
   if (!key) throw new CoinGeckoError(500, "COINGECKO_API_KEY is not set");
 
   const hit = cache.get(path);
