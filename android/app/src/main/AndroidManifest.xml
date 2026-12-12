@@ -20,6 +20,15 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Verified App Link for the wallet identity domain. Mobile Wallet Adapter's dapp identity check
+                 expects the app to be Android-verified for www.tailz.world (via its assetlinks.json).
+                 Limited to /app so ordinary tailz.world pages still open in the browser. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="www.tailz.world" android:pathPrefix="/app" />
+            </intent-filter>
         </activity>
     </application>
 </manifest>
