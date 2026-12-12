@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { isWallet } from "@/lib/api";
 import { shortAddr } from "@/lib/format";
 import { getProfile } from "@/lib/profile";
+import { settleWalletQuietly } from "@/lib/settle";
 import { CallList, StatsHeader } from "@/components/ProfileView";
 
 export async function generateMetadata({ params }: PageProps<"/profile/[wallet]">): Promise<Metadata> {
@@ -13,6 +14,7 @@ export async function generateMetadata({ params }: PageProps<"/profile/[wallet]"
 export default async function ProfilePage({ params }: PageProps<"/profile/[wallet]">) {
   const { wallet } = await params;
   if (!isWallet(wallet)) notFound();
+  await settleWalletQuietly(wallet);
   const profile = await getProfile(wallet);
 
   return (
