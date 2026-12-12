@@ -13,7 +13,7 @@ type CallRow = {
   price_at_settle: number | null;
   sol_at_call: number | null;
   sol_at_settle: number | null;
-  relative_return: number | null;
+  token_return: number | null;
   points: number;
   rugged: boolean;
   tx_signature: string;
@@ -57,7 +57,7 @@ export async function getProfile(wallet: string, limit = 100): Promise<Profile> 
       priceAtSettle: num(r.price_at_settle),
       solAtCall: num(r.sol_at_call),
       solAtSettle: num(r.sol_at_settle),
-      relativeReturn: num(r.relative_return),
+      tokenReturn: num(r.token_return),
       points: r.points,
       rugged: r.rugged,
       txSignature: r.tx_signature,
@@ -68,11 +68,11 @@ export async function getProfile(wallet: string, limit = 100): Promise<Profile> 
 
   const wins = user?.wins ?? 0;
   const losses = user?.losses ?? 0;
-  // Best call = the winning call with the largest edge in the called direction.
+  // Best call = the winning call with the biggest price move.
   const bestCall =
     calls
-      .filter((c) => c.status === "WIN" && c.relativeReturn !== null)
-      .sort((a, b) => Math.abs(b.relativeReturn!) - Math.abs(a.relativeReturn!))[0] ?? null;
+      .filter((c) => c.status === "WIN" && c.tokenReturn !== null)
+      .sort((a, b) => Math.abs(b.tokenReturn!) - Math.abs(a.tokenReturn!))[0] ?? null;
 
   return {
     wallet,

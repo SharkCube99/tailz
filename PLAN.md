@@ -4,7 +4,7 @@ Source: `TailSwipe-Build-Plan.pdf` (product renamed **Tailz**). Hackathon: Long 
 **Deadline:** 15 Dec 2026 23:59 UTC (16 Dec 05:29 IST). Aim to submit on the evening of 15 Dec IST.
 
 ## What Tailz is
-A Tinder-style game for long-tail Solana tokens. Swipe right = the token beats SOL over the next 24h, left = it doesn't.
+A Tinder-style game for long-tail Solana tokens. Swipe right = the token's price will be **higher** 24h after lock-in, left = **lower**. (Changed on 12 Dec from the PDF's "beats SOL" rule, which was too hard to explain.)
 One wallet signature locks in the whole deck as Memo instructions onchain. CoinGecko data picks the tokens and settles the calls. Players build a streak and a public Alpha Score. Game only: no money staked, show a "not financial advice" disclaimer.
 
 ## Changes to the PDF plan (found while planning)
@@ -13,7 +13,8 @@ One wallet signature locks in the whole deck as Memo instructions onchain. CoinG
 |---|---|---|
 | 1 | **Vercel Hobby cron runs once a day at most**, so the hourly `/api/cron/settle` won't run there. | Daily build-deck stays on Vercel Cron. Settlement runs from a **GitHub Actions hourly schedule**, and `/api/me` and `/results` also settle any overdue calls for that wallet on load (so the demo never waits on a cron). |
 | 2 | **Solana tx limit is 1232 bytes.** 10 memos in the PDF format (~95 bytes each) plus signature, keys and blockhash come to about 1,170 bytes: too close to the limit. | Compact memo format: one header memo `tailz:v1\|<deckDate>`, then one memo per call `<mint>\|U` or `<mint>\|D`. The client price and timestamp are dropped: the server ignores the price anyway, and `blockTime` gives the time. Add a size check before signing. |
-| 3 | The hourly sweep fetches the settle price up to 1h late. | MVP: accept it and store the actual `settled_at`. Stretch: use pool OHLCV / SOL market_chart at exactly `called_at + 24h`. |
+| 3 | The hourly sweep fetches the settle price up to 1h late. | MVP: accept it and store the actual `settled_at`. Stretch: use pool OHLCV at exactly `called_at + 24h`. |
+| 6 | "Beat SOL" was confusing to players. | **Rule is now plain up/down:** win if the token price at settle is above (UP) or below (DOWN) the price at call. Exact tie = VOID. Memo format unchanged (`U`/`D`). SOL price is still stored for context. Column `relative_return` renamed `token_return`. |
 | 4 | Brand: "Tail Swipe" / `tailswipe:v1`. | **Tailz** / `tailz:v1` everywhere. |
 | 5 | `tx_signature` is not unique in the schema. Several calls share one tx, so a unique constraint on the column is not possible. | Add a `submissions(tx_signature primary key, wallet, deck_date)` table to block replays. Keep `unique (wallet, deck_date, mint)` on calls. |
 
@@ -41,7 +42,7 @@ Next.js (latest, App Router, TS) · Tailwind · framer-motion · @solana/wallet-
     **Done when:** a real devnet batch shows up in the DB with an explorer link.
 
 ### Day 3 — Mon 14 Dec: full loop deployed
-11. `lib/scoring.ts`: relative return, win/loss/void, RUGGED (liquidity < $1k or no price → counts as underperforming), +10 per win, streak multiplier ×1 / ×1.5 / ×2, +5 long-tail bonus (liquidity < $100k). Unit-test these pure functions.
+11. `lib/scoring.ts`: token return (P1/P0 − 1), win/loss/void, RUGGED (liquidity < $1k or no price → counts as DOWN), +10 per win, streak multiplier ×1 / ×1.5 / ×2, +5 long-tail bonus (liquidity < $100k). Unit-test these pure functions.
 12. `/api/cron/settle`: batch price fetch, settle due calls, update user totals and streaks. Protected by `CRON_SECRET`. `SETTLE_WINDOW_HOURS` env var (0.1 for testing).
 13. `/results`, `/leaderboard` (daily and all-time), `/api/leaderboard`.
 14. Deploy to Vercel (`vercel.json` cron for build-deck at 00:05 UTC) and add the GitHub Actions hourly workflow for settle. Test the full loop on the deployed URL with a 6-minute settle window.
@@ -59,7 +60,7 @@ Next.js (latest, App Router, TS) · Tailwind · framer-motion · @solana/wallet-
 ## What I need from you
 - **CoinGecko Analyst API key** (free via the hackathon registration form). It goes in `.env.local` only.
 - **Supabase project**: either I create one through the Supabase connector, or you create one and paste the URL and keys into `.env.local`.
-- **A devnet wallet with a little SOL** (Phantom on devnet, plus the faucet) for testing the sign flow.
+- **A mainnet wallet with a little SOL** for testing the sign flow (done: first real lock-in on 12 Dec).
 - **GitHub**: OK to create a public repo `tailz` with `gh`? **Vercel**: run `vercel login` once.
 - Optional: a Helius RPC key (public RPC rate limits can break `getTransaction` during the demo).
 

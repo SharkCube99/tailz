@@ -140,7 +140,7 @@ export function LockInBar({
           <li key={card.mint} className="flex items-center justify-between gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm">
             <span className="truncate font-bold">${card.symbol}</span>
             <span className={`shrink-0 ${direction === "UP" ? "text-emerald-400" : "text-rose-400"}`}>
-              {direction === "UP" ? "↑ beats" : "↓ lags"}
+              {direction === "UP" ? "↑ up" : "↓ down"}
             </span>
           </li>
         ))}

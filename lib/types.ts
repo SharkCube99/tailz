@@ -38,7 +38,8 @@ export type ProfileCall = {
   priceAtSettle: number | null;
   solAtCall: number | null;
   solAtSettle: number | null;
-  relativeReturn: number | null;
+  /** token price change over the window, e.g. 0.12 = +12% */
+  tokenReturn: number | null;
   points: number;
   rugged: boolean;
   txSignature: string;

@@ -114,7 +114,7 @@ export function CardStack({
         <div className="mt-6 flex items-center gap-5">
           <button
             onClick={() => swipe("DOWN")}
-            aria-label="Lags SOL (left arrow)"
+            aria-label="Down (left arrow)"
             className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-rose-400/60 bg-rose-400/10 text-2xl text-rose-300 transition active:scale-90 hover:bg-rose-400/20"
           >
             ↓
@@ -129,14 +129,14 @@ export function CardStack({
           </button>
           <button
             onClick={() => swipe("UP")}
-            aria-label="Beats SOL (right arrow)"
+            aria-label="Up (right arrow)"
             className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-emerald-400/60 bg-emerald-400/10 text-2xl text-emerald-300 transition active:scale-90 hover:bg-emerald-400/20"
           >
             ↑
           </button>
         </div>
       )}
-      {top && <p className="mt-3 text-xs text-white/35">Swipe right = beats SOL · left = lags SOL · ← → keys</p>}
+      {top && <p className="mt-3 text-xs text-white/35">Swipe right = up · left = down · ← → keys</p>}
       {!top && order.length > 0 && (
         <button onClick={undo} className="mt-3 text-sm text-white/50 underline underline-offset-4">
           Undo last swipe

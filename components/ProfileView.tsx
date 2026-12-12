@@ -37,7 +37,7 @@ export function StatsHeader({ profile, title }: { profile: Profile; title?: stri
           <span className="text-white/50">Best call: </span>
           <span className="font-bold">${profile.bestCall.symbol}</span>{" "}
           <span className={profile.bestCall.direction === "UP" ? "text-emerald-400" : "text-rose-400"}>
-            {profile.bestCall.direction === "UP" ? "↑" : "↓"} {pct((profile.bestCall.relativeReturn ?? 0) * 100)} vs SOL
+            {profile.bestCall.direction === "UP" ? "↑" : "↓"} {pct((profile.bestCall.tokenReturn ?? 0) * 100)} in 24h
           </span>
         </div>
       )}
@@ -78,7 +78,7 @@ export function CallRow({ call }: { call: ProfileCall }) {
         <div className="flex items-center gap-1.5">
           <span className="truncate font-bold">${call.symbol}</span>
           <span className={`text-xs ${call.direction === "UP" ? "text-emerald-400" : "text-rose-400"}`}>
-            {call.direction === "UP" ? "↑ beats" : "↓ lags"}
+            {call.direction === "UP" ? "↑ up" : "↓ down"}
           </span>
         </div>
         <div className="text-xs text-white/45">
@@ -88,7 +88,7 @@ export function CallRow({ call }: { call: ProfileCall }) {
             </>
           ) : (
             <>
-              {call.relativeReturn !== null ? `${pct(call.relativeReturn * 100)} vs SOL` : "no price"} ·{" "}
+              {call.tokenReturn !== null ? `${pct(call.tokenReturn * 100)} in 24h` : "no price"} ·{" "}
               <a href={txUrl(call.txSignature)} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">
                 tx ↗
               </a>

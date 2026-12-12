@@ -10,7 +10,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: "Tailz — swipe the Solana long tail",
   description:
-    "Swipe right if a long-tail Solana token will beat SOL in 24h, left if it won't. Calls are signed onchain. Powered by CoinGecko.",
+    "Swipe right if a long-tail Solana token will go up in the next 24h, left if it will go down. Calls are signed onchain. Powered by CoinGecko.",
 };
 
 export const viewport: Viewport = { themeColor: "#09090b", width: "device-width", initialScale: 1 };

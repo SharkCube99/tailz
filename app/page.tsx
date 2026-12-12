@@ -93,13 +93,13 @@ export default function PlayPage() {
           <summary className="cursor-pointer text-center text-violet-300">How it works</summary>
           <div className="mt-2 space-y-1.5 rounded-2xl bg-white/5 p-3 leading-relaxed">
             <p>
-              For each token, guess whether its price will <b>change more than SOL&apos;s</b> over the next 24 hours.
-              Swipe <b className="text-emerald-300">right</b> if it will do better, <b className="text-rose-300">left</b>{" "}
-              if it will do worse.
+              For each token, guess where its price will be <b>24 hours after you lock in</b>. Swipe{" "}
+              <b className="text-emerald-300">right</b> if it will be higher, <b className="text-rose-300">left</b> if it
+              will be lower.
             </p>
             <p>
-              Example: the token goes <b>+8%</b> and SOL goes <b>+3%</b> → right wins. SOL falls 5% and the token falls
-              only 2% → right still wins, because it did better than SOL.
+              Example: you swipe right at $0.010 and 24h later it&apos;s $0.012 → you win. If it&apos;s $0.008 → you
+              lose. If a token rugs or loses its liquidity, it counts as down.
             </p>
             <p>
               Lock in all 10 with one wallet signature. After 24h we compare prices from CoinGecko: +10 points per correct

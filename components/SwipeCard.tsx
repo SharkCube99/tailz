@@ -68,13 +68,13 @@ export function SwipeCard({
           style={{ opacity: upOpacity }}
           className="pointer-events-none absolute right-5 top-5 z-10 rotate-12 rounded-xl border-4 border-emerald-400 px-3 py-1 text-xl font-black tracking-wider text-emerald-400"
         >
-          BEATS SOL
+          UP ↑
         </motion.div>
         <motion.div
           style={{ opacity: downOpacity }}
           className="pointer-events-none absolute left-5 top-5 z-10 -rotate-12 rounded-xl border-4 border-rose-400 px-3 py-1 text-xl font-black tracking-wider text-rose-400"
         >
-          LAGS SOL
+          DOWN ↓
         </motion.div>
 
         <div className="flex items-center gap-3">
@@ -113,9 +113,9 @@ export function SwipeCard({
         </div>
 
         <div className="mt-auto pt-4 text-center">
-          <div className="text-lg font-bold leading-tight">Will ${card.symbol} do better than SOL over the next 24h?</div>
+          <div className="text-lg font-bold leading-tight">Will ${card.symbol} go up or down in the next 24h?</div>
           <div className="mt-1 text-xs text-white/45">
-            <span className="text-rose-300">← worse than SOL</span> · <span className="text-emerald-300">better than SOL →</span>
+            <span className="text-rose-300">← down</span> · <span className="text-emerald-300">up →</span>
           </div>
           <a
             href={`https://www.geckoterminal.com/solana/pools/${card.poolAddress}`}
