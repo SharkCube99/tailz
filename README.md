@@ -64,7 +64,7 @@ Tailz is also a [Solana Action](https://solana.com/docs/advanced/actions), so th
 - `GET /api/actions/swipe?i=<n>` returns the card: a 1:1 image from `/api/actions/image` (logo, price, 24h change, sparkline, liquidity, volume, pool age) plus the crowd's split.
 - `POST /api/actions/swipe?i=<n>&dir=U|D` with `{ account }` returns an unsigned memo transaction for that single call, with the player as fee payer.
 - Action chaining: after it confirms, the client posts `{ account, signature }` to `/api/actions/swipe/next`. That endpoint verifies and records the call with exactly the same code as the in-app lock-in (`lib/lockin.ts`), then serves the next card the wallet hasn't called. After the last one it returns a "completed" card with a link to the player's results.
-- Try it: https://dial.to/?action=solana-action:https://tailz-mauve.vercel.app/api/actions/swipe
+- Raw action (what a blink client reads): https://tailz-mauve.vercel.app/api/actions/swipe
 
 ## Stack
 
