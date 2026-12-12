@@ -56,6 +56,16 @@ All market data comes from the CoinGecko Pro API (`x-cg-pro-api-key`). Server si
   - A signature can be submitted only once, and each wallet gets one call per token per day (enforced in Postgres).
 - **Example lock-in on mainnet:** [4YwCVYVv…J5vQu](https://solscan.io/tx/4YwCVYVvwSCof3cyj7uS8uJwAvmjGT1G3FycjxnULbQognkgfHmGTLoN6exwDEWZ2PrujSSms1B9s8aKoo9J5vQu)
 
+## Blink: play from an X post
+
+Tailz is also a [Solana Action](https://solana.com/docs/advanced/actions), so the deck can be played without opening the site. Share **https://tailz-mauve.vercel.app/blink**. Blink-aware clients (wallet extensions on X, dial.to) render today's card with **↓ Down / ↑ Up** buttons; everyone else is redirected to the game.
+
+- `GET /actions.json` maps `/blink` to `/api/actions/swipe` (with the spec's CORS, `X-Action-Version` and `X-Blockchain-Ids` headers).
+- `GET /api/actions/swipe?i=<n>` returns the card: a 1:1 image from `/api/actions/image` (logo, price, 24h change, sparkline, liquidity, volume, pool age) plus the crowd's split.
+- `POST /api/actions/swipe?i=<n>&dir=U|D` with `{ account }` returns an unsigned memo transaction for that single call, with the player as fee payer.
+- Action chaining: after it confirms, the client posts `{ account, signature }` to `/api/actions/swipe/next`. That endpoint verifies and records the call with exactly the same code as the in-app lock-in (`lib/lockin.ts`), then serves the next card the wallet hasn't called. After the last one it returns a "completed" card with a link to the player's results.
+- Try it: https://dial.to/?action=solana-action:https://tailz-mauve.vercel.app/api/actions/swipe
+
 ## Stack
 
 - Next.js 16 (App Router, Turbopack), React 19, Tailwind 4, Motion.
@@ -65,8 +75,8 @@ All market data comes from the CoinGecko Pro API (`x-cg-pro-api-key`). Server si
 
 ```
 app/         page.tsx (play) · results/ · leaderboard/ · profile/[wallet]/ (+ opengraph-image)
-app/api/     deck · calls/submit · me · leaderboard · cron/build-deck · cron/settle
-lib/         coingecko · deck · memo · verify · scoring · settle · sentiment · profile
+app/api/     deck · calls/submit · me · leaderboard · cron/build-deck · cron/settle · actions/swipe (+ next, image)
+lib/         coingecko · deck · memo · verify · lockin · blink · scoring · settle · sentiment · profile
 components/  SwipeCard · CardStack · LockInBar · Crowd · ProfileView · ShareButton
 supabase/migrations/  0001–0007
 ```
@@ -84,6 +94,7 @@ pnpm test                    # unit tests
 | --- | --- |
 | `COINGECKO_API_KEY` | CoinGecko Pro / Analyst key (server only) |
 | `NEXT_PUBLIC_RPC_URL`, `RPC_URL` | Solana mainnet RPC (e.g. Helius). The public one is sent to browsers, so restrict it by domain |
+| `RPC_ORIGIN` | Origin header the server sends to a domain-restricted RPC key (defaults to the production URL) |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Apply `supabase/migrations/*.sql` in order |
 | `CRON_SECRET` | Bearer token for `/api/cron/*` |
 | `SETTLE_WINDOW_HOURS` | Defaults to 24 |

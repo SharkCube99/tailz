@@ -2,6 +2,7 @@ import "server-only";
 import bs58 from "bs58";
 import { Connection, type ParsedInstruction, type PartiallyDecodedInstruction } from "@solana/web3.js";
 import { MEMO_PROGRAM_ID, parseMemos, type ParsedMemos } from "./memo";
+import { siteUrl } from "./site";
 import { deckDate as utcDate } from "./time";
 
 export class VerifyError extends Error {
@@ -15,7 +16,10 @@ export function serverConnection(): Connection {
   if (conn) return conn;
   const url = (process.env.RPC_URL || process.env.NEXT_PUBLIC_RPC_URL || "").trim();
   if (!url) throw new Error("RPC_URL is not set");
-  conn = new Connection(url, "confirmed");
+  // The RPC key is restricted to the app's domain (it is also used by browsers), so server calls
+  // present that domain as their Origin. Override with RPC_ORIGIN (e.g. for local dev).
+  const origin = process.env.RPC_ORIGIN?.trim() || siteUrl();
+  conn = new Connection(url, { commitment: "confirmed", httpHeaders: { Origin: origin } });
   return conn;
 }
 
