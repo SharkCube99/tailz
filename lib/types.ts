@@ -65,3 +65,14 @@ export type Profile = {
   calls: ProfileCall[];
   bestCall: ProfileCall | null;
 };
+
+export type LeaderboardEntry = {
+  wallet: string;
+  points: number;
+  wins: number;
+  losses: number;
+  /** current streak (all-time board only) */
+  streak: number | null;
+};
+
+export type LeaderboardResponse = { range: "all" | "daily"; day: string; entries: LeaderboardEntry[] };
