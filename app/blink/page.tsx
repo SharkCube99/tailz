@@ -5,5 +5,5 @@ import { redirect } from "next/navigation";
  * render the playable card from /api/actions/swipe; everyone else lands on the game.
  */
 export default function BlinkPage() {
-  redirect("/");
+  redirect("/play");
 }

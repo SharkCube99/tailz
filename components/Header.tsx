@@ -11,7 +11,7 @@ const WalletMultiButton = dynamic(
 );
 
 const NAV = [
-  { href: "/", label: "Play", icon: "🃏" },
+  { href: "/play", label: "Play", icon: "🃏" },
   { href: "/results", label: "Results", icon: "📊" },
   { href: "/leaderboard", label: "Leaderboard", icon: "🏆" },
 ];
@@ -37,7 +37,7 @@ export function TabBar() {
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/5 bg-zinc-950/90 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       <div className="mx-auto grid max-w-md grid-cols-3">
         {NAV.map((n) => {
-          const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
+          const active = path.startsWith(n.href);
           return (
             <Link
               key={n.href}

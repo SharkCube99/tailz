@@ -1,6 +1,8 @@
 # Tailz: swipe the Solana long tail
 
-**Live:** https://tailz-mauve.vercel.app · Built for the Long Tail Hackathon (CoinGecko API × Superteam), Consumer Apps track.
+**Live:** https://tailz-mauve.vercel.app (product page) · **Play:** https://tailz-mauve.vercel.app/play · Built for the Long Tail Hackathon (CoinGecko API × Superteam), Consumer Apps track.
+
+**Platforms:** web (any desktop wallet extension, or a mobile wallet's in-app browser) · Android app (APK, in progress) · iOS coming soon.
 
 Tailz is a daily swipe game over long-tail Solana tokens. Each day you get a deck of 10 small-cap tokens pulled live from CoinGecko's onchain data. For each one you guess where the price will be 24 hours later: swipe **right for up**, **left for down**. When the deck is done you sign **one Solana transaction** that writes all 10 calls onchain as Memo instructions. After 24h the server settles every call against CoinGecko prices and you earn points, streaks and a public Alpha Score.
 
@@ -74,10 +76,10 @@ Tailz is also a [Solana Action](https://solana.com/docs/advanced/actions), so th
 - Vitest for unit tests of memo parsing, scoring and crowd messages.
 
 ```
-app/         page.tsx (play) · results/ · leaderboard/ · profile/[wallet]/ (+ opengraph-image)
+app/         (site)/page.tsx (landing) · (game)/ play/ · results/ · leaderboard/ · profile/[wallet]/ (+ opengraph-image)
 app/api/     deck · calls/submit · me · leaderboard · cron/build-deck · cron/settle · actions/swipe (+ next, image)
 lib/         coingecko · deck · memo · verify · lockin · blink · scoring · settle · sentiment · profile
-components/  SwipeCard · CardStack · LockInBar · Crowd · ProfileView · ShareButton
+components/  SwipeCard · CardStack · LockInBar · Crowd · ProfileView · ShareButton · landing/
 supabase/migrations/  0001–0007
 ```
 

@@ -6,3 +6,10 @@ export function siteUrl(): string {
   if (vercel) return `https://${vercel}`;
   return "http://localhost:3000";
 }
+
+/** Public download URL of the Android APK (e.g. a GitHub release asset). Unset until the app ships. */
+export function apkUrl(): string | null {
+  return process.env.NEXT_PUBLIC_APK_URL?.trim() || null;
+}
+
+export const REPO_URL = "https://github.com/SharkCube99/tailz";
