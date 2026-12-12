@@ -23,6 +23,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +42,7 @@ import app.tailz.ui.Logo
 import app.tailz.ui.PlayScreen
 import app.tailz.ui.ResultsScreen
 import app.tailz.ui.TailzTheme
+import app.tailz.ui.UpdateRequired
 import app.tailz.ui.Tz
 import coil.Coil
 import coil.ImageLoader
@@ -48,6 +50,14 @@ import com.solana.mobilewalletadapter.clientlib.ActivityResultSender
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    /** Bumped on every resume so the update check re-runs when the player comes back to the app. */
+    private val resumeTick = mutableIntStateOf(0)
+
+    override fun onResume() {
+        super.onResume()
+        resumeTick.intValue++
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -59,7 +69,12 @@ class MainActivity : ComponentActivity() {
         Coil.setImageLoader(ImageLoader.Builder(applicationContext).okHttpClient { Api.http }.crossfade(true).build())
         val wallet = WalletManager(applicationContext)
         setContent {
-            TailzTheme { TailzApp(sender, wallet) }
+            TailzTheme {
+                var update by remember { mutableStateOf<AppUpdate?>(null) }
+                LaunchedEffect(resumeTick.intValue) { Api.appUpdate()?.let { update = it } }
+                val u = update
+                if (u != null && u.required) UpdateRequired(u) else TailzApp(sender, wallet)
+            }
         }
     }
 }

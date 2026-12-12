@@ -7,6 +7,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Version comes from ../app-version.json (shared with the web API's /api/app/version, which
+// forces older installs to update). Bump it there, never here.
+val appVersion = groovy.json.JsonSlurper().parse(rootProject.file("../app-version.json")) as Map<*, *>
+
 // Release signing: android/keystore.properties (gitignored) points at the release keystore.
 val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
@@ -21,8 +25,8 @@ android {
         applicationId = "app.tailz"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = (appVersion["versionCode"] as Number).toInt()
+        versionName = appVersion["versionName"] as String
         buildConfigField("String", "API_BASE", "\"https://tailz-mauve.vercel.app\"")
     }
 

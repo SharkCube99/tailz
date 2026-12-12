@@ -67,6 +67,10 @@ data class LeaderEntry(val wallet: String, val points: Int, val wins: Int, val l
 
 data class LockInTx(val deckDate: String, val transaction: ByteArray)
 
+data class AppUpdate(val latestVersionName: String, val minVersionCode: Int, val notes: String, val apkUrl: String) {
+    val required get() = BuildConfig.VERSION_CODE < minVersionCode
+}
+
 class ApiException(message: String, val status: Int) : Exception(message)
 
 /** Client for the Tailz web API (same backend as the website). */
@@ -95,6 +99,12 @@ object Api {
             obj ?: throw ApiException("Bad response", res.code)
         }
     }
+
+    /** Latest published app version; null if the check fails (fail open: the app needs the network anyway). */
+    suspend fun appUpdate(): AppUpdate? = runCatching {
+        val o = call("/api/app/version")
+        AppUpdate(o.getString("latestVersionName"), o.getInt("minVersionCode"), o.optString("notes"), o.getString("apkUrl"))
+    }.getOrNull()
 
     suspend fun deck(wallet: String?): Deck {
         val o = call("/api/deck" + (wallet?.let { "?wallet=$it" } ?: ""))
