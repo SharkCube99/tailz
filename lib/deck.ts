@@ -5,6 +5,7 @@ import {
   num,
   poolSparkline,
   solPriceUsd,
+  tokenCaps,
   topVolumePools,
   trendingPools,
   type Pool,
@@ -43,7 +44,7 @@ const EXCLUDED_MINTS = new Set([
 const STABLE_SYMBOL = /^(usd|usdc|usdt|pyusd|usds|usde|dai|fdusd|usdg|usd1|eurc|.*usd)$/i;
 const WRAPPED_MAJOR = /^(w|cb|x|so|t|z)?(btc|eth)$/i;
 
-type Candidate = Omit<Card, "position" | "sparkline">;
+type Candidate = Omit<Card, "position" | "sparkline" | "marketCapUsd" | "fdvUsd">;
 
 function isExcluded(mint: string, symbol: string | undefined) {
   return EXCLUDED_MINTS.has(mint) || (symbol ? STABLE_SYMBOL.test(symbol) || WRAPPED_MAJOR.test(symbol) : false);
@@ -162,6 +163,8 @@ type DeckRow = {
   price_usd: number | null;
   liquidity_usd: number | null;
   volume_24h_usd: number | null;
+  market_cap_usd: number | string | null;
+  fdv_usd: number | string | null;
   price_change_24h: number | null;
   pool_created_at: string | null;
   source: string | null;
@@ -179,6 +182,8 @@ function rowToCard(r: DeckRow): Card {
     priceUsd: num(r.price_usd),
     liquidityUsd: num(r.liquidity_usd),
     volume24hUsd: num(r.volume_24h_usd),
+    marketCapUsd: num(r.market_cap_usd),
+    fdvUsd: num(r.fdv_usd),
     priceChange24h: num(r.price_change_24h),
     poolCreatedAt: r.pool_created_at,
     source: (r.source as Card["source"]) ?? "trending",
@@ -209,6 +214,8 @@ export async function buildDeck(date: string): Promise<Card[]> {
   if (picked.length === 0) throw new Error("No eligible tokens found for today's deck");
 
   const sparks = await Promise.allSettled(picked.map((c) => poolSparkline(c.poolAddress, c.mint)));
+  // Market cap is nice to have: a failed lookup leaves it empty rather than blocking the deck.
+  const caps = await tokenCaps(picked.map((c) => c.mint)).catch(() => ({}) as Awaited<ReturnType<typeof tokenCaps>>);
   const rows = picked.map((c, i) => ({
     deck_date: date,
     position: i,
@@ -220,6 +227,8 @@ export async function buildDeck(date: string): Promise<Card[]> {
     price_usd: c.priceUsd,
     liquidity_usd: c.liquidityUsd,
     volume_24h_usd: c.volume24hUsd,
+    market_cap_usd: caps[c.mint]?.marketCapUsd ?? null,
+    fdv_usd: caps[c.mint]?.fdvUsd ?? null,
     price_change_24h: c.priceChange24h,
     pool_created_at: c.poolCreatedAt,
     source: c.source,

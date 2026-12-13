@@ -233,7 +233,9 @@ private fun SwipeCardView(card: Card, modifier: Modifier, drag: Float) {
                 )
             }
             Sparkline(card.sparkline, Modifier.fillMaxWidth().weight(1f).padding(vertical = 14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                val (capLabel, capValue) = Fmt.capStat(card.marketCapUsd, card.fdvUsd)
+                Stat(capLabel, capValue, Modifier.weight(1f))
                 Stat("LIQUIDITY", Fmt.usdCompact(card.liquidityUsd), Modifier.weight(1f))
                 Stat("VOL 24H", Fmt.usdCompact(card.volume24hUsd), Modifier.weight(1f))
                 Stat("POOL AGE", Fmt.age(card.poolCreatedAt), Modifier.weight(1f))
@@ -267,8 +269,8 @@ private fun Stat(label: String, value: String, modifier: Modifier) {
         modifier.clip(RoundedCornerShape(14.dp)).background(Tz.Line).padding(vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(label, color = Tz.Faint, fontSize = 10.sp, letterSpacing = 1.sp)
-        Text(value, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        Text(label, color = Tz.Faint, fontSize = 9.sp, letterSpacing = 0.5.sp, maxLines = 1)
+        Text(value, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
     }
 }
 

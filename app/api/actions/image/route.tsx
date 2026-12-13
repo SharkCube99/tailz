@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { ImageResponse } from "next/og";
 import { loadDeck } from "@/lib/deck";
-import { age, pct, usdCompact, usdPrice } from "@/lib/format";
+import { age, capStat, pct, usdCompact, usdPrice } from "@/lib/format";
 import { deckDate } from "@/lib/time";
 import type { Card } from "@/lib/types";
 
@@ -22,8 +22,8 @@ function sparkPath(points: number[], w: number, h: number): string {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "16px 20px", borderRadius: 22, background: "rgba(255,255,255,0.07)" }}>
-      <div style={{ fontSize: 20, color: "rgba(255,255,255,0.5)", letterSpacing: 2 }}>{label}</div>
+    <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "16px 18px", borderRadius: 22, background: "rgba(255,255,255,0.07)" }}>
+      <div style={{ fontSize: 20, color: "rgba(255,255,255,0.5)", letterSpacing: 1 }}>{label}</div>
       <div style={{ fontSize: 34, marginTop: 4 }}>{value}</div>
     </div>
   );
@@ -89,6 +89,7 @@ function TokenCard({ card, logo }: { card: Card; logo: string | null }) {
       </div>
 
       <div style={{ display: "flex", gap: 14, marginTop: 30 }}>
+        <Stat label={capStat(card).label.toUpperCase()} value={capStat(card).value} />
         <Stat label="LIQUIDITY" value={usdCompact(card.liquidityUsd)} />
         <Stat label="VOL 24H" value={usdCompact(card.volume24hUsd)} />
         <Stat label="POOL AGE" value={age(card.poolCreatedAt)} />

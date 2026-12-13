@@ -8,6 +8,9 @@ export type Card = {
   priceUsd: number | null;
   liquidityUsd: number | null;
   volume24hUsd: number | null;
+  /** CoinGecko market cap; null when CoinGecko has no verified circulating supply (show fdvUsd then). */
+  marketCapUsd: number | null;
+  fdvUsd: number | null;
   priceChange24h: number | null;
   poolCreatedAt: string | null;
   source: "trending" | "new" | "volume";

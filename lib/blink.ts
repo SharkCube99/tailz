@@ -1,6 +1,6 @@
 import "server-only";
 import type { ActionGetResponse, CompletedAction, NextAction } from "@solana/actions-spec";
-import { age, pct, usdCompact, usdPrice } from "./format";
+import { age, capStat, pct, usdCompact, usdPrice } from "./format";
 import type { Card, Sentiment } from "./types";
 
 /** Solana mainnet CAIP-2 id, as defined by the Solana Actions spec (`BLOCKCHAIN_IDS.mainnet`). */
@@ -55,6 +55,7 @@ export function cardAction(opts: {
   const href = (dir: "U" | "D") => `${origin}/api/actions/swipe?i=${card.position}&dir=${dir}`;
   const stats = [
     `${usdPrice(card.priceUsd)} (${pct(card.priceChange24h)} 24h)`,
+    `${capStat(card).label.toLowerCase()} ${capStat(card).value}`,
     `liquidity ${usdCompact(card.liquidityUsd)}`,
     `vol ${usdCompact(card.volume24hUsd)}`,
     `pool age ${age(card.poolCreatedAt)}`,

@@ -165,6 +165,24 @@ export async function tokenPrices(mints: string[]): Promise<TokenPrices> {
   return out;
 }
 
+export type TokenCaps = Record<string, { marketCapUsd: number | null; fdvUsd: number | null }>;
+
+/** Market cap and FDV per token (tokens/multi takes up to 30 addresses per call). */
+export async function tokenCaps(mints: string[]): Promise<TokenCaps> {
+  const out: TokenCaps = {};
+  const unique = [...new Set(mints)];
+  for (let i = 0; i < unique.length; i += 30) {
+    const chunk = unique.slice(i, i + 30);
+    const json = await cg<{
+      data?: { attributes: { address: string; market_cap_usd: string | null; fdv_usd: string | null } }[];
+    }>(`/onchain/networks/${NETWORK}/tokens/multi/${chunk.join(",")}`, LIST_TTL);
+    for (const t of json.data ?? []) {
+      out[t.attributes.address] = { marketCapUsd: num(t.attributes.market_cap_usd), fdvUsd: num(t.attributes.fdv_usd) };
+    }
+  }
+  return out;
+}
+
 export async function solPriceUsd(): Promise<number> {
   const json = await cg<{ solana?: { usd?: number } }>(`/simple/price?ids=solana&vs_currencies=usd`, PRICE_TTL);
   const p = json.solana?.usd;

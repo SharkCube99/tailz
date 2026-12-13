@@ -10,6 +10,13 @@ import kotlin.math.max
 import kotlin.math.min
 
 object Fmt {
+    /** Market cap stat: CoinGecko market cap, or FDV (labelled as such) when market cap is unknown. */
+    fun capStat(marketCapUsd: Double?, fdvUsd: Double?): Pair<String, String> = when {
+        marketCapUsd != null && marketCapUsd > 0 -> "MCAP" to usdCompact(marketCapUsd)
+        fdvUsd != null && fdvUsd > 0 -> "FDV" to usdCompact(fdvUsd)
+        else -> "MCAP" to "—"
+    }
+
     fun usdCompact(n: Double?): String {
         if (n == null || n.isNaN()) return "—"
         val a = abs(n)

@@ -34,3 +34,10 @@ export function age(iso: string | null | undefined): string {
 export function shortAddr(a: string, n = 4): string {
   return a.length <= n * 2 + 1 ? a : `${a.slice(0, n)}…${a.slice(-n)}`;
 }
+
+/** Market cap stat for a card: CoinGecko market cap, or FDV (labelled as such) when market cap is unknown. */
+export function capStat(card: { marketCapUsd: number | null; fdvUsd: number | null }): { label: string; value: string } {
+  if (card.marketCapUsd !== null && card.marketCapUsd > 0) return { label: "Mcap", value: usdCompact(card.marketCapUsd) };
+  if (card.fdvUsd !== null && card.fdvUsd > 0) return { label: "FDV", value: usdCompact(card.fdvUsd) };
+  return { label: "Mcap", value: "—" };
+}

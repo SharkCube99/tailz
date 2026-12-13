@@ -20,6 +20,9 @@ data class Card(
     val priceUsd: Double?,
     val liquidityUsd: Double?,
     val volume24hUsd: Double?,
+    /** CoinGecko market cap; null when unknown (show fdvUsd then). */
+    val marketCapUsd: Double?,
+    val fdvUsd: Double?,
     val priceChange24h: Double?,
     val poolCreatedAt: String?,
     val source: String,
@@ -118,6 +121,8 @@ object Api {
                 priceUsd = c.dbl("priceUsd"),
                 liquidityUsd = c.dbl("liquidityUsd"),
                 volume24hUsd = c.dbl("volume24hUsd"),
+                marketCapUsd = c.dbl("marketCapUsd"),
+                fdvUsd = c.dbl("fdvUsd"),
                 priceChange24h = c.dbl("priceChange24h"),
                 poolCreatedAt = c.str("poolCreatedAt"),
                 source = c.optString("source"),

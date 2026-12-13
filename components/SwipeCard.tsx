@@ -2,7 +2,7 @@
 
 import { motion, useMotionValue, useTransform, type PanInfo } from "motion/react";
 import type { Card, Direction } from "@/lib/types";
-import { age, pct, shortAddr, usdCompact, usdPrice } from "@/lib/format";
+import { age, capStat, pct, shortAddr, usdCompact, usdPrice } from "@/lib/format";
 import { Sparkline } from "./Sparkline";
 
 const SWIPE_THRESHOLD = 110;
@@ -106,7 +106,8 @@ export function SwipeCard({
 
         <Sparkline points={card.sparkline} className="mt-3 h-24 w-full" />
 
-        <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+        <div className="mt-4 grid grid-cols-4 gap-1.5 text-center">
+          <Stat {...capStat(card)} />
           <Stat label="Liquidity" value={usdCompact(card.liquidityUsd)} />
           <Stat label="Vol 24h" value={usdCompact(card.volume24hUsd)} />
           <Stat label="Pool age" value={age(card.poolCreatedAt)} />
@@ -134,9 +135,9 @@ export function SwipeCard({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-white/5 px-2 py-2.5">
-      <div className="text-[11px] uppercase tracking-wide text-white/40">{label}</div>
-      <div className="text-base font-bold tabular-nums">{value}</div>
+    <div className="min-w-0 rounded-2xl bg-white/5 px-1 py-2.5">
+      <div className="truncate text-[10px] uppercase tracking-wide text-white/40">{label}</div>
+      <div className="truncate text-[15px] font-bold tabular-nums">{value}</div>
     </div>
   );
 }
